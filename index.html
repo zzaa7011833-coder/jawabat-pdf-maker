@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منشئ كشوف الجوابات - تصدير PDF</title>
+  <meta name="description" content="أداة بسيطة وسريعة لإنشاء وتنسيق كشوف متابعة وتسليم الجوابات وتصديرها كملف PDF منظم." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3b47'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='34'%3E%F0%9F%93%84%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- html2canvas & jsPDF for 1-click direct PDF download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Top App Bar (Hidden on Print) -->
+  <header class="app-topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">📄</div>
+        <div>
+          <h1>منشئ كشوف الجوابات</h1>
+          <p>أدخل الأسماء والتواريخ والملاحظات واحصل على ورقة PDF منظمة فوراً</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="btn-bulk-modal" class="btn btn-outline" title="لصق مجموعة أسماء مرة واحدة">
+          <span>📋</span> إضافة جماعية
+        </button>
+        <button type="button" id="btn-download-pdf" class="btn btn-primary">
+          <span>⬇️</span> تحميل PDF
+        </button>
+        <button type="button" id="btn-print-pdf" class="btn btn-secondary">
+          <span>🖨️</span> طباعة / حفظ PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left/Right in RTL: Editor Panel (Hidden on Print) -->
+    <aside class="editor-panel no-print">
+      <!-- Report Settings -->
+      <section class="panel-card">
+        <div class="panel-card-header">
+          <h2>إعدادات الكشف</h2>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="report-title">عنوان الكشف</label>
+            <input type="text" id="report-title" value="جوابات ديسمبر" placeholder="مثال: جوابات ديسمبر" />
+          </div>
+          <div class="form-group">
+            <label for="report-subtitle">الوصف الفرعي</label>
+            <input type="text" id="report-subtitle" value="كشف متابعة وتسليم الجوابات • مرتب (بدون تاريخ أولاً ثم تصاعدياً بالتاريخ)" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Add / Edit Entry Form -->
+      <section class="panel-card">
+        <div class="panel-card-header">
+          <h2 id="form-heading">إضافة حالة جديدة</h2>
+          <button type="button" id="btn-cancel-edit" class="btn-link hidden">إلغاء التعديل</button>
+        </div>
+
+        <form id="entry-form" autocomplete="off">
+          <input type="hidden" id="editing-id" value="" />
+
+          <div class="form-group">
+            <label for="entry-name">الاسم <span class="required">*</span></label>
+            <input type="text" id="entry-name" placeholder="اكتب الاسم ثلاثي أو رباعي..." required />
+          </div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="entry-date">التاريخ</label>
+              <label class="toggle-inline">
+                <input type="checkbox" id="entry-no-date" />
+                <span>بدون تاريخ محدد</span>
+              </label>
+            </div>
+            <div class="date-input-wrap" id="date-input-wrap">
+              <input type="date" id="entry-date" />
+              <span class="date-hint" id="date-preview-label"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>الملاحظات (اختر واحدة أو أكثر)</label>
+            <div class="tag-selector" id="preset-tags">
+              <button type="button" class="tag-chip tag-green" data-tag="تسليم جواب" data-color="green">
+                <span class="dot"></span> تسليم جواب
+              </button>
+              <button type="button" class="tag-chip tag-blue" data-tag="ميعاد جواب" data-color="blue">
+                <span class="dot"></span> ميعاد جواب
+              </button>
+              <button type="button" class="tag-chip tag-amber" data-tag="تأمين 2000" data-color="amber">
+                <span class="dot"></span> تأمين 2000
+              </button>
+              <button type="button" class="tag-chip tag-red" data-tag="ناقص صورة كراسة" data-color="red">
+                <span class="dot"></span> ناقص صورة كراسة
+              </button>
+            </div>
+
+            <div class="custom-note-row">
+              <input type="text" id="custom-note-text" placeholder="أو اكتب ملاحظة أخرى..." />
+              <select id="custom-note-color" aria-label="لون الملاحظة">
+                <option value="green">أخضر</option>
+                <option value="blue">أزرق</option>
+                <option value="amber">أصفر</option>
+                <option value="red">أحمر (نواقص)</option>
+                <option value="gray">رمادي</option>
+              </select>
+              <button type="button" id="btn-add-custom-note" class="btn btn-small">إضافة</button>
+            </div>
+
+            <div id="selected-notes-preview" class="selected-notes-preview"></div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="btn-submit-entry" class="btn btn-primary btn-full">
+              ➕ إضافة إلى الجدول
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Entries List -->
+      <section class="panel-card">
+        <div class="panel-card-header">
+          <h2>الحالات المسجلة (<span id="entries-count-badge">0</span>)</h2>
+          <div class="header-mini-actions">
+            <button type="button" id="btn-load-sample" class="btn-link">مثال تجريبي</button>
+            <span class="sep">|</span>
+            <button type="button" id="btn-clear-all" class="btn-link danger">مسح الكل</button>
+          </div>
+        </div>
+        <div id="entries-list" class="entries-list">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+    </aside>
+
+    <!-- Live A4 Preview & Print Area -->
+    <section class="preview-panel">
+      <div class="preview-toolbar no-print">
+        <span class="preview-label">معاينة الورقة (A4) — يتم التحديث تلقائياً</span>
+        <span class="sort-badge">الترتيب: بدون تاريخ أولاً، ثم تصاعدياً بالتاريخ</span>
+      </div>
+
+      <div id="pdf-sheet" class="pdf-sheet">
+        <!-- Banner Header -->
+        <div class="sheet-banner">
+          <div class="banner-text">
+            <h2 id="sheet-title">جوابات ديسمبر</h2>
+            <p id="sheet-subtitle">كشف متابعة وتسليم الجوابات • مرتب (بدون تاريخ أولاً ثم تصاعدياً بالتاريخ)</p>
+          </div>
+          <div class="banner-total-box">
+            <span class="total-label">إجمالي الحالات</span>
+            <span class="total-number" id="kpi-total">0</span>
+          </div>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-green">
+            <div class="kpi-info">
+              <span class="kpi-title">تسليم جواب</span>
+              <span class="kpi-sub">حالات تسليم</span>
+            </div>
+            <span class="kpi-value" id="kpi-delivery">0</span>
+          </div>
+          <div class="kpi-card kpi-blue">
+            <div class="kpi-info">
+              <span class="kpi-title">ميعاد جواب</span>
+              <span class="kpi-sub">ملاحظة محددة</span>
+            </div>
+            <span class="kpi-value" id="kpi-appointment">0</span>
+          </div>
+          <div class="kpi-card kpi-amber">
+            <div class="kpi-info">
+              <span class="kpi-title">تأمين مسجّل</span>
+              <span class="kpi-sub">بقيمة 2000</span>
+            </div>
+            <span class="kpi-value" id="kpi-insurance">0</span>
+          </div>
+          <div class="kpi-card kpi-red">
+            <div class="kpi-info">
+              <span class="kpi-title">نواقص للمتابعة</span>
+              <span class="kpi-sub">ناقص / استكمال</span>
+            </div>
+            <span class="kpi-value" id="kpi-missing">0</span>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrapper">
+          <table class="sheet-table">
+            <thead>
+              <tr>
+                <th class="col-num">م</th>
+                <th class="col-name">الاسم</th>
+                <th class="col-date">التاريخ</th>
+                <th class="col-notes">ملاحظات</th>
+                <th class="col-done">تم</th>
+              </tr>
+            </thead>
+            <tbody id="sheet-tbody">
+              <!-- Populated dynamically by app.js -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Footer Legend -->
+        <footer class="sheet-footer">
+          <div class="legend">
+            <span class="legend-item"><span class="dot dot-green"></span> تسليم جواب</span>
+            <span class="legend-item"><span class="dot dot-amber"></span> تأمين 2000</span>
+            <span class="legend-item"><span class="dot dot-blue"></span> ميعاد جواب</span>
+            <span class="legend-item"><span class="dot dot-red"></span> ناقص / يحتاج استكمال</span>
+          </div>
+          <div class="page-info">
+            <span id="footer-title">جوابات ديسمبر</span> • <span>صفحة 1 من 1</span>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bulk Add Modal -->
+  <div id="bulk-modal" class="modal-overlay hidden no-print" role="dialog" aria-modal="true" aria-labelledby="bulk-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="bulk-modal-title">إضافة جماعية سريعة</h3>
+        <button type="button" id="btn-close-bulk" class="modal-close" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-help">
+          اكتب كل شخص في سطر جديد. يمكنك كتابة الاسم فقط، أو الفصل بعلامة <code>|</code> لإضافة التاريخ والملاحظة:
+          <br />
+          <small dir="rtl">مثال: <code>غالية مصطفى | بدون تاريخ | تسليم جواب</code> أو <code>كندا كريم ابراهيم | 17/12 | ميعاد جواب</code></small>
+        </p>
+        <textarea id="bulk-textarea" rows="8" placeholder="محمد أحمد علي | 20/12 | ميعاد جواب&#10;سارة محمود | بدون تاريخ | تسليم جواب، تأمين 2000&#10;علي حسن | 25/12"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-cancel-bulk" class="btn btn-outline">إلغاء</button>
+        <button type="button" id="btn-confirm-bulk" class="btn btn-primary">إضافة الكل للجدول</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
