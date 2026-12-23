@@ -268,6 +268,11 @@
     const { undated, dated } = getSortedGroups();
     const all = [...undated, ...dated];
 
+    const sheetEl = document.getElementById('pdf-sheet');
+    if (sheetEl) {
+      sheetEl.classList.toggle('compact-mode', all.length >= 14);
+    }
+
     // KPIs
     el.kpiTotal.textContent = all.length;
     let deliveryCount = 0;
@@ -636,15 +641,38 @@
     renderAll();
   });
 
-  // Print PDF (Native Crisp Vector)
+  // Print PDF (Strict Single-Page Native Vector)
+  function fitSheetToSinglePrintPage() {
+    const sheet = document.getElementById('pdf-sheet');
+    if (!sheet) return;
+    // Printable A4 height at 96dpi with 6mm top/bottom margins (~285mm -> ~1077px, use 1030px safe threshold)
+    const maxPrintHeightPx = 1030;
+    const currentHeight = sheet.scrollHeight;
+    if (currentHeight > maxPrintHeightPx) {
+      const scale = Math.max(0.55, maxPrintHeightPx / currentHeight);
+      sheet.style.zoom = String(scale);
+    } else {
+      sheet.style.zoom = '';
+    }
+  }
+
+  function resetSheetPrintScale() {
+    const sheet = document.getElementById('pdf-sheet');
+    if (sheet) sheet.style.zoom = '';
+  }
+
+  window.addEventListener('beforeprint', fitSheetToSinglePrintPage);
+  window.addEventListener('afterprint', resetSheetPrintScale);
+
   el.btnPrintPdf.addEventListener('click', () => {
+    fitSheetToSinglePrintPage();
     window.print();
   });
 
-  // Direct Download PDF (html2canvas + jsPDF)
+  // Direct Download PDF (html2canvas + jsPDF, Strict Single A4 Page)
   el.btnDownloadPdf.addEventListener('click', async () => {
     if (!window.html2canvas || !window.jspdf) {
-      // Fallback to native print if CDN libraries failed to load
+      fitSheetToSinglePrintPage();
       window.print();
       return;
     }
@@ -654,8 +682,11 @@
     btn.disabled = true;
     btn.innerHTML = '<span>⏳</span> جاري تجهيز الـ PDF...';
 
+    const sheet = document.getElementById('pdf-sheet');
+    const prevMinHeight = sheet.style.minHeight;
+    sheet.style.minHeight = 'auto';
+
     try {
-      const sheet = document.getElementById('pdf-sheet');
       const canvas = await window.html2canvas(sheet, {
         scale: 2.5,
         useCORS: true,
@@ -671,30 +702,28 @@
         format: 'a4',
       });
 
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = pdf.internal.pageSize.getHeight();
-      const imgWidth = pdfWidth;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const margin = 4; // 4mm clean margin
+      const availW = pageW - margin * 2;
+      const availH = pageH - margin * 2;
 
-      let heightLeft = imgHeight;
-      let position = 0;
+      const ratio = Math.min(availW / canvas.width, availH / canvas.height);
+      const drawW = canvas.width * ratio;
+      const drawH = canvas.height * ratio;
+      const offsetX = (pageW - drawW) / 2;
+      const offsetY = margin;
 
-      pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-      heightLeft -= pdfHeight;
-
-      while (heightLeft > 2) {
-        position = heightLeft - imgHeight;
-        pdf.addPage();
-        pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-        heightLeft -= pdfHeight;
-      }
+      pdf.addImage(imgData, 'JPEG', offsetX, offsetY, drawW, drawH);
 
       const safeFilename = (state.title.trim() || 'كشف_الجوابات').replace(/[\\/:*?"<>|]/g, '_');
       pdf.save(`${safeFilename}.pdf`);
     } catch (err) {
       console.error('PDF generation failed, falling back to print:', err);
+      fitSheetToSinglePrintPage();
       window.print();
     } finally {
+      sheet.style.minHeight = prevMinHeight;
       btn.disabled = false;
       btn.innerHTML = originalText;
     }

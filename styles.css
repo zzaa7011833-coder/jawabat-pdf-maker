@@ -513,29 +513,56 @@ textarea:focus {
 .pdf-sheet {
   width: 100%;
   max-width: 210mm;
-  min-height: 297mm;
+  min-height: 280mm;
   background: #ffffff;
-  border-radius: 4px;
+  border-radius: 6px;
   box-shadow: var(--shadow-sheet);
-  padding: 12mm 12mm 10mm;
+  padding: 10mm 11mm 9mm;
   display: flex;
   flex-direction: column;
   color: #0f172a;
+  transform-origin: top center;
+}
+
+/* Compact mode when many rows exist so it stays crisp on 1 page */
+.pdf-sheet.compact-mode .sheet-banner {
+  padding: 12px 18px;
+  margin-bottom: 9px;
+}
+.pdf-sheet.compact-mode .banner-text h2 {
+  font-size: 21px;
+}
+.pdf-sheet.compact-mode .kpi-grid {
+  margin-bottom: 9px;
+  gap: 8px;
+}
+.pdf-sheet.compact-mode .kpi-card {
+  padding: 7px 11px;
+}
+.pdf-sheet.compact-mode .sheet-table th {
+  padding: 7px 8px;
+}
+.pdf-sheet.compact-mode .sheet-table tbody td {
+  padding: 5px 8px;
+}
+.pdf-sheet.compact-mode .section-row td {
+  padding: 4.5px 10px !important;
 }
 
 /* Banner */
 .sheet-banner {
-  background: linear-gradient(115deg, #164e5e 0%, #103b48 55%, #0c2f3a 100%);
-  border-radius: 14px;
-  padding: 16px 22px;
+  background: linear-gradient(120deg, #165161 0%, #103c49 55%, #0b2b36 100%);
+  border-radius: 13px;
+  padding: 15px 22px;
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 12px;
+  margin-bottom: 11px;
   position: relative;
   overflow: hidden;
+  box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.08);
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -543,51 +570,51 @@ textarea:focus {
 .sheet-banner::after {
   content: '';
   position: absolute;
-  left: -30px;
-  top: -40px;
-  width: 200px;
-  height: 200px;
-  background: rgba(255, 255, 255, 0.04);
+  left: -35px;
+  top: -45px;
+  width: 210px;
+  height: 210px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 70%);
   border-radius: 50%;
   pointer-events: none;
 }
 
 .banner-text h2 {
   margin: 0;
-  font-size: 24px;
+  font-size: 23px;
   font-weight: 800;
   line-height: 1.25;
   letter-spacing: -0.2px;
 }
 
 .banner-text p {
-  margin: 4px 0 0;
-  font-size: 11.5px;
-  color: #c2dce3;
+  margin: 3px 0 0;
+  font-size: 11px;
+  color: #c6dfe6;
   font-weight: 500;
 }
 
 .banner-total-box {
-  background: rgba(255, 255, 255, 0.09);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 11px;
-  padding: 7px 20px;
+  padding: 6px 20px;
   text-align: center;
-  min-width: 108px;
+  min-width: 106px;
   position: relative;
   z-index: 1;
 }
 
 .total-label {
   display: block;
-  font-size: 11px;
-  color: #d4e8ee;
+  font-size: 10.5px;
+  color: #d7ebf0;
   font-weight: 600;
 }
 
 .total-number {
   display: block;
-  font-size: 24px;
+  font-size: 23px;
   font-weight: 800;
   line-height: 1.15;
   margin-top: 2px;
@@ -597,18 +624,19 @@ textarea:focus {
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 9px;
+  margin-bottom: 11px;
 }
 
 .kpi-card {
   background: #ffffff;
   border-radius: 10px;
-  padding: 9px 13px;
+  padding: 8px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   border: 1.2px solid #e2e8f0;
+  border-right-width: 3.5px;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -619,34 +647,34 @@ textarea:focus {
 }
 
 .kpi-title {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
   color: #1e293b;
   line-height: 1.3;
 }
 
 .kpi-sub {
-  font-size: 10px;
+  font-size: 9.5px;
   color: #64748b;
   font-weight: 500;
 }
 
 .kpi-value {
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 800;
   line-height: 1;
 }
 
-.kpi-green { border-color: #a7f3d0; background: #fcfffd; }
+.kpi-green { border-color: #a7f3d0; border-right-color: #10b981; background: #fcfffd; }
 .kpi-green .kpi-value { color: #059669; }
 
-.kpi-blue { border-color: #bfdbfe; background: #fcfdff; }
+.kpi-blue { border-color: #bfdbfe; border-right-color: #3b82f6; background: #fcfdff; }
 .kpi-blue .kpi-value { color: #2563eb; }
 
-.kpi-amber { border-color: #fde68a; background: #fffefb; }
+.kpi-amber { border-color: #fde68a; border-right-color: #f59e0b; background: #fffefb; }
 .kpi-amber .kpi-value { color: #d97706; }
 
-.kpi-red { border-color: #fecaca; background: #fffcfc; }
+.kpi-red { border-color: #fecaca; border-right-color: #ef4444; background: #fffcfc; }
 .kpi-red .kpi-value { color: #dc2626; }
 
 /* Table */
@@ -660,7 +688,7 @@ textarea:focus {
 .sheet-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .sheet-table thead tr {
@@ -671,9 +699,9 @@ textarea:focus {
 }
 
 .sheet-table th {
-  padding: 9px 10px;
+  padding: 8px 10px;
   font-weight: 700;
-  font-size: 12.5px;
+  font-size: 12px;
   text-align: center;
   border-left: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -685,14 +713,20 @@ textarea:focus {
   padding-right: 14px;
 }
 
-.col-num { width: 44px; }
+.col-num { width: 42px; }
 .col-name { width: auto; }
-.col-date { width: 112px; }
+.col-date { width: 108px; }
 .col-notes { width: 215px; }
-.col-done { width: 52px; }
+.col-done { width: 50px; }
+
+.sheet-table tbody tr:not(.section-row):not(.row-warning):nth-child(even) {
+  background: #f9fbfd;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
 
 .sheet-table tbody td {
-  padding: 7px 10px;
+  padding: 6.5px 10px;
   border-top: 1px solid #e2e8f0;
   border-left: 1px solid #eef2f6;
   text-align: center;
@@ -706,14 +740,14 @@ textarea:focus {
   text-align: right;
   padding-right: 14px;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 12.5px;
   color: #0f172a;
 }
 
 /* Section Subheaders */
 .section-row td {
-  padding: 6px 12px !important;
-  font-size: 11.5px;
+  padding: 5.5px 12px !important;
+  font-size: 11px;
   font-weight: 800;
   border-left: none !important;
   -webkit-print-color-adjust: exact;
@@ -721,12 +755,12 @@ textarea:focus {
 }
 
 .section-row.undated td {
-  background: #edf7f6;
+  background: #eaf6f5;
   color: #134e56;
 }
 
 .section-row.dated td {
-  background: #f1f5f9;
+  background: #eef3f8;
   color: #334155;
 }
 
@@ -741,7 +775,7 @@ textarea:focus {
   border: 1px solid #cbd5e1;
   border-radius: 999px;
   padding: 1px 10px;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   color: #334155;
 }
@@ -762,8 +796,8 @@ textarea:focus {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
   border-radius: 6px;
   font-size: 11px;
   font-weight: 800;
@@ -778,9 +812,9 @@ textarea:focus {
 /* Date Pills */
 .date-pill {
   display: inline-block;
-  padding: 2px 11px;
+  padding: 2px 10px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
@@ -804,16 +838,16 @@ textarea:focus {
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
 }
 
 .note-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 10px;
+  padding: 2px 9px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   border: 1px solid transparent;
   -webkit-print-color-adjust: exact;
@@ -851,14 +885,14 @@ textarea:focus {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   border: 1.5px solid #94a3b8;
   border-radius: 4px;
   background: #ffffff;
   cursor: pointer;
   color: #059669;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   user-select: none;
 }
@@ -870,11 +904,12 @@ textarea:focus {
 /* Footer */
 .sheet-footer {
   margin-top: auto;
-  padding-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 10.5px;
+  font-size: 10px;
   color: #64748b;
   flex-wrap: wrap;
   gap: 8px;
@@ -883,7 +918,7 @@ textarea:focus {
 .legend {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 13px;
   flex-wrap: wrap;
 }
 
@@ -995,15 +1030,19 @@ textarea:focus {
   }
 }
 
-/* ==================== Print Styles (Vector PDF) ==================== */
+/* ==================== Print Styles (Strict Single-Page Vector PDF) ==================== */
 @page {
   size: A4 portrait;
-  margin: 8mm;
+  margin: 6mm;
 }
 
 @media print {
-  body {
+  html, body {
     background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    overflow: hidden !important;
   }
   .no-print {
     display: none !important;
@@ -1025,6 +1064,8 @@ textarea:focus {
     min-height: auto !important;
     padding: 0 !important;
     margin: 0 !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
   }
   .sheet-table tr {
     break-inside: avoid;
