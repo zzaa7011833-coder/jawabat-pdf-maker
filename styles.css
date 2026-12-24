@@ -723,10 +723,15 @@ textarea:focus {
   border-radius: 11px;
   overflow: hidden;
   background: #ffffff;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .sheet-table {
   width: 100%;
+  flex: 1;
+  height: 100%;
   border-collapse: collapse;
   font-size: 12px;
 }
@@ -734,6 +739,7 @@ textarea:focus {
 .sheet-table thead tr {
   background: #142838;
   color: #ffffff;
+  height: 34px;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -785,11 +791,16 @@ textarea:focus {
 }
 
 /* Section Subheaders */
+.section-row {
+  height: 28px;
+}
+
 .section-row td {
-  padding: 5.5px 12px !important;
+  padding: 5px 12px !important;
   font-size: 11px;
   font-weight: 800;
   border-left: none !important;
+  height: 28px;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -943,8 +954,8 @@ textarea:focus {
 
 /* Footer */
 .sheet-footer {
-  margin-top: auto;
-  padding-top: 10px;
+  margin-top: 10px;
+  padding-top: 9px;
   border-top: 1px solid #e2e8f0;
   display: flex;
   align-items: center;

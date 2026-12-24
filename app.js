@@ -369,12 +369,11 @@
     const naturalHeight = sheet.scrollHeight;
     sheet.style.minHeight = prevMinHeight;
 
-    // 285mm at 96dpi is ~1077px; target ~1050px so footer sits cleanly at bottom of A4 page
-    const targetHeight = 1050;
+    // 285mm at 96dpi is ~1077px; target ~1065px so footer sits cleanly at bottom of A4 page
+    const targetHeight = 1065;
     if (naturalHeight < targetHeight) {
       const extraTotal = targetHeight - naturalHeight;
-      // Cap per-side padding so 1-2 rows don't become overly huge, while 3+ rows fill the page nicely
-      const addPerSide = Math.min(85, Math.floor(extraTotal / (rowCount * 2)));
+      const addPerSide = Math.floor(extraTotal / (rowCount * 2));
       if (addPerSide > 0) {
         dataCells.forEach((td) => {
           const baseTop = parseFloat(getComputedStyle(td).paddingTop) || 6.5;
@@ -719,13 +718,37 @@
     btn.innerHTML = '<span>⏳</span> جاري تجهيز الـ PDF...';
 
     const sheet = document.getElementById('pdf-sheet');
+    const rowCount = state.entries.length;
+
+    // Create offscreen exact-A4 wrapper (794px = 210mm at 96dpi, 1123px = 297mm)
+    const offscreenHost = document.createElement('div');
+    offscreenHost.style.position = 'fixed';
+    offscreenHost.style.left = '-99999px';
+    offscreenHost.style.top = '0';
+    offscreenHost.style.width = '794px';
+    offscreenHost.style.background = '#ffffff';
+    offscreenHost.style.zIndex = '-1';
+
+    const clone = sheet.cloneNode(true);
+    clone.removeAttribute('id');
+    clone.style.width = '794px';
+    clone.style.maxWidth = '794px';
+    clone.style.minHeight = '1123px';
+    clone.style.height = rowCount > 0 && rowCount <= 16 ? '1123px' : 'auto';
+    clone.style.boxShadow = 'none';
+    clone.style.borderRadius = '0';
+    clone.style.padding = '34px 36px 28px';
+
+    offscreenHost.appendChild(clone);
+    document.body.appendChild(offscreenHost);
 
     try {
-      const canvas = await window.html2canvas(sheet, {
+      const canvas = await window.html2canvas(clone, {
         scale: 2.5,
         useCORS: true,
         backgroundColor: '#ffffff',
         logging: false,
+        windowWidth: 794,
       });
 
       const imgData = canvas.toDataURL('image/jpeg', 0.96);
@@ -738,7 +761,7 @@
 
       const pageW = pdf.internal.pageSize.getWidth();
       const pageH = pdf.internal.pageSize.getHeight();
-      const margin = 4; // 4mm clean margin
+      const margin = 2; // 2mm minimal clean edge
       const availW = pageW - margin * 2;
       const availH = pageH - margin * 2;
 
@@ -757,6 +780,9 @@
       fitSheetToSinglePrintPage();
       window.print();
     } finally {
+      if (offscreenHost.parentNode) {
+        offscreenHost.parentNode.removeChild(offscreenHost);
+      }
       btn.disabled = false;
       btn.innerHTML = originalText;
     }
