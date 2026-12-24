@@ -270,7 +270,9 @@
 
     const sheetEl = document.getElementById('pdf-sheet');
     if (sheetEl) {
-      sheetEl.classList.toggle('compact-mode', all.length >= 14);
+      sheetEl.classList.toggle('density-spacious', all.length > 0 && all.length <= 6);
+      sheetEl.classList.toggle('density-medium', all.length >= 7 && all.length <= 11);
+      sheetEl.classList.toggle('compact-mode', all.length >= 16);
     }
 
     // KPIs
@@ -348,6 +350,40 @@
     }
 
     el.sheetTbody.innerHTML = html;
+    adjustLayoutToFillPage(all.length);
+  }
+
+  function adjustLayoutToFillPage(rowCount) {
+    const sheet = document.getElementById('pdf-sheet');
+    if (!sheet || rowCount <= 0) return;
+
+    const dataCells = sheet.querySelectorAll('#sheet-tbody tr.data-row td');
+    dataCells.forEach((td) => {
+      td.style.paddingTop = '';
+      td.style.paddingBottom = '';
+    });
+
+    // Temporarily measure natural height without min-height constraint
+    const prevMinHeight = sheet.style.minHeight;
+    sheet.style.minHeight = '0px';
+    const naturalHeight = sheet.scrollHeight;
+    sheet.style.minHeight = prevMinHeight;
+
+    // 285mm at 96dpi is ~1077px; target ~1050px so footer sits cleanly at bottom of A4 page
+    const targetHeight = 1050;
+    if (naturalHeight < targetHeight) {
+      const extraTotal = targetHeight - naturalHeight;
+      // Cap per-side padding so 1-2 rows don't become overly huge, while 3+ rows fill the page nicely
+      const addPerSide = Math.min(85, Math.floor(extraTotal / (rowCount * 2)));
+      if (addPerSide > 0) {
+        dataCells.forEach((td) => {
+          const baseTop = parseFloat(getComputedStyle(td).paddingTop) || 6.5;
+          const baseBottom = parseFloat(getComputedStyle(td).paddingBottom) || 6.5;
+          td.style.paddingTop = `${baseTop + addPerSide}px`;
+          td.style.paddingBottom = `${baseBottom + addPerSide}px`;
+        });
+      }
+    }
   }
 
   function renderTableRow(item, num, isUndated) {
@@ -355,7 +391,7 @@
     const hasWarning = notes.some((n) => n.color === 'red' || n.text.includes('ناقص') || n.text.includes('استكمال'));
 
     const badgeClass = hasWarning ? 'red' : isUndated ? 'mint' : 'slate';
-    const rowClass = hasWarning ? 'row-warning' : '';
+    const rowClass = hasWarning ? 'data-row row-warning' : 'data-row';
 
     const dateHtml = isUndated
       ? '<span class="date-pill undated">بدون تاريخ</span>'
@@ -683,8 +719,6 @@
     btn.innerHTML = '<span>⏳</span> جاري تجهيز الـ PDF...';
 
     const sheet = document.getElementById('pdf-sheet');
-    const prevMinHeight = sheet.style.minHeight;
-    sheet.style.minHeight = 'auto';
 
     try {
       const canvas = await window.html2canvas(sheet, {
@@ -723,7 +757,6 @@
       fitSheetToSinglePrintPage();
       window.print();
     } finally {
-      sheet.style.minHeight = prevMinHeight;
       btn.disabled = false;
       btn.innerHTML = originalText;
     }

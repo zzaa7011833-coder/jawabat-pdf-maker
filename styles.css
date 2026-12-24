@@ -513,7 +513,7 @@ textarea:focus {
 .pdf-sheet {
   width: 100%;
   max-width: 210mm;
-  min-height: 280mm;
+  min-height: 285mm;
   background: #ffffff;
   border-radius: 6px;
   box-shadow: var(--shadow-sheet);
@@ -522,6 +522,46 @@ textarea:focus {
   flex-direction: column;
   color: #0f172a;
   transform-origin: top center;
+}
+
+/* Spacious mode for few rows (1-6) so it looks bold & balanced across the full A4 page */
+.pdf-sheet.density-spacious .sheet-table {
+  font-size: 14.5px;
+}
+.pdf-sheet.density-spacious .sheet-table th {
+  padding: 11px 12px;
+  font-size: 14px;
+}
+.pdf-sheet.density-spacious .sheet-table tbody td.cell-name {
+  font-size: 15.5px;
+}
+.pdf-sheet.density-spacious .date-pill,
+.pdf-sheet.density-spacious .note-pill {
+  font-size: 13px;
+  padding: 4px 13px;
+}
+.pdf-sheet.density-spacious .num-badge {
+  width: 26px;
+  height: 26px;
+  font-size: 13px;
+}
+.pdf-sheet.density-spacious .done-box {
+  width: 20px;
+  height: 20px;
+  font-size: 13px;
+}
+
+/* Medium mode for moderate rows (7-12) */
+.pdf-sheet.density-medium .sheet-table {
+  font-size: 13px;
+}
+.pdf-sheet.density-medium .sheet-table tbody td.cell-name {
+  font-size: 13.5px;
+}
+.pdf-sheet.density-medium .date-pill,
+.pdf-sheet.density-medium .note-pill {
+  font-size: 11.5px;
+  padding: 3px 11px;
 }
 
 /* Compact mode when many rows exist so it stays crisp on 1 page */
